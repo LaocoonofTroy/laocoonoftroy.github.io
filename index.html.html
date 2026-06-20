@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laocoon — Fiction</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1612;
+    --parchment: #e8dfc8;
+    --aged: #c9b99a;
+    --rust: #8b3a2a;
+    --rust-light: #a04830;
+    --shadow: #0d0b09;
+    --gold: #b8922a;
+    --gold-light: #d4a840;
+    --text-body: #2a211a;
+    --text-muted: #5a4a38;
+    --window-bg: #f0e8d5;
+    --window-border: #8a7055;
+    --titlebar: #3a2a1e;
+    --titlebar-text: #d4b870;
+  }
+
+  body {
+    background-color: #0f0c09;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(80,40,10,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(60,30,8,0.12) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    min-height: 100vh;
+    font-family: 'IM Fell English', Georgia, serif;
+    color: var(--parchment);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+  }
+
+  /* ─── HEADER ─────────────────────────────────────────── */
+  header {
+    width: 100%;
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    border-bottom: 1px solid rgba(184,146,42,0.2);
+    position: relative;
+  }
+
+  header::before, header::after {
+    content: '⸺';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    opacity: 0.4;
+    font-size: 2rem;
+  }
+  header::before { left: 2rem; }
+  header::after  { right: 2rem; }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--gold-light);
+    text-shadow: 0 0 40px rgba(184,146,42,0.3), 0 2px 4px rgba(0,0,0,0.8);
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--aged);
+    margin-top: 0.5rem;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+  }
+
+  /* ─── DESKTOP ─────────────────────────────────────────── */
+  .desktop {
+    flex: 1;
+    width: 100%;
+    max-width: 960px;
+    padding: 4rem 2rem 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* ─── ICON ─────────────────────────────────────────────── */
+  .icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    width: 110px;
+    transition: transform 0.15s ease;
+  }
+
+  .icon:hover { transform: translateY(-3px); }
+  .icon:active { transform: scale(0.96); }
+
+  .icon-face {
+    width: 80px;
+    height: 80px;
+    border: 2px solid var(--window-border);
+    background: linear-gradient(160deg, #2d2018 0%, #1a1008 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .icon-face::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .icon-face svg {
+    width: 44px;
+    height: 44px;
+    opacity: 0.9;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+  }
+
+  .icon-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    color: var(--parchment);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    line-height: 1.35;
+  }
+
+  /* ─── WINDOW ─────────────────────────────────────────────── */
+  .window-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,3,1,0.75);
+    z-index: 100;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+  }
+  .window-overlay.open { display: flex; }
+
+  .window {
+    width: 100%;
+    max-width: 720px;
+    background: var(--window-bg);
+    border: 1px solid var(--window-border);
+    box-shadow: 0 20px 80px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.03);
+    color: var(--text-body);
+    flex-shrink: 0;
+  }
+
+  .window-titlebar {
+    background: var(--titlebar);
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(184,146,42,0.25);
+  }
+
+  .window-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--titlebar-text);
+    font-weight: 600;
+  }
+
+  .window-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-close {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--rust);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: transparent;
+    transition: color 0.15s, background 0.15s;
+  }
+  .btn-close:hover { background: var(--rust-light); color: #ffddcc; }
+
+  .window-body {
+    padding: 2rem 2.5rem 3rem;
+  }
+
+  .window-header {
+    text-align: center;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--aged);
+    position: relative;
+  }
+
+  .window-header::after {
+    content: '✦';
+    position: absolute;
+    bottom: -0.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.9rem;
+    color: var(--gold);
+    background: var(--window-bg);
+    padding: 0 0.5rem;
+  }
+
+  .window-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--rust);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.25rem;
+  }
+
+  .window-subheading {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  /* ─── STORY LIST ───────────────────────────────────────── */
+  .story-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .story-card {
+    border: 1px solid var(--aged);
+    background: rgba(255,255,255,0.35);
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    position: relative;
+  }
+
+  .story-card:hover {
+    background: rgba(255,255,255,0.6);
+    border-color: var(--rust);
+  }
+
+  .story-card-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .story-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--rust);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.4rem;
+  }
+
+  .story-card-desc {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .story-card-arrow {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--rust);
+    font-size: 1.2rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .story-card:hover .story-card-arrow { opacity: 1; }
+
+  /* ─── STORY READER ─────────────────────────────────────── */
+  .reader-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,3,1,0.85);
+    z-index: 200;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+  }
+  .reader-overlay.open { display: flex; }
+
+  .reader-window {
+    width: 100%;
+    max-width: 680px;
+    background: var(--window-bg);
+    border: 1px solid var(--window-border);
+    box-shadow: 0 20px 80px rgba(0,0,0,0.95);
+    flex-shrink: 0;
+  }
+
+  .reader-body {
+    padding: 2.5rem 3rem 4rem;
+  }
+
+  .reader-back {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--rust);
+    background: none;
+    border: 1px solid var(--rust);
+    padding: 0.3rem 0.75rem;
+    cursor: pointer;
+    margin-bottom: 2rem;
+    display: inline-block;
+    transition: background 0.15s, color 0.15s;
+  }
+  .reader-back:hover { background: var(--rust); color: var(--parchment); }
+
+  .reader-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--rust);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .reader-series {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .reader-divider {
+    border: none;
+    border-top: 1px solid var(--aged);
+    margin: 0 0 2rem;
+  }
+
+  .reader-text {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.85;
+    color: var(--text-body);
+    user-select: text;
+  }
+
+  .reader-text p { margin-bottom: 1.2rem; }
+
+  .placeholder-text {
+    font-family: 'Courier Prime', monospace;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border: 1px dashed var(--aged);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+
+  /* ─── FOOTER ─────────────────────────────────────────────── */
+  footer {
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: rgba(184,146,42,0.35);
+    border-top: 1px solid rgba(184,146,42,0.1);
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────────────── -->
+<header>
+  <h1>Laocoon</h1>
+  <p class="subtitle">Fiction</p>
+</header>
+
+<!-- ─── DESKTOP ICONS ─────────────────────────────── -->
+<div class="desktop">
+
+  <div class="icon" onclick="openWindow('annuvia')">
+    <div class="icon-face">
+      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 4L26 14H38L28 21L32 32L22 25L12 32L16 21L6 14H18L22 4Z" fill="#b8922a" stroke="#d4a840" stroke-width="0.5"/>
+        <path d="M22 8L25 16H34L27 21L30 30L22 25L14 30L17 21L10 16H19L22 8Z" fill="#3a2a1e" opacity="0.6"/>
+      </svg>
+    </div>
+    <span class="icon-label">Tales of<br>Annuvia</span>
+  </div>
+
+  <div class="icon" onclick="openWindow('serin')">
+    <div class="icon-face">
+      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="16" stroke="#b8922a" stroke-width="1.2" fill="none"/>
+        <circle cx="22" cy="22" r="10" stroke="#d4a840" stroke-width="0.6" fill="none" stroke-dasharray="2 3"/>
+        <path d="M22 6 Q30 14 38 22 Q30 30 22 38 Q14 30 6 22 Q14 14 22 6Z" fill="#b8922a" opacity="0.2"/>
+        <circle cx="22" cy="22" r="3" fill="#d4a840"/>
+      </svg>
+    </div>
+    <span class="icon-label">World of<br>Serin</span>
+  </div>
+
+  <div class="icon" onclick="openWindow('hexecutioner')">
+    <div class="icon-face">
+      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="22,4 38,13 38,31 22,40 6,31 6,13" fill="none" stroke="#b8922a" stroke-width="1.2"/>
+        <polygon points="22,10 33,16.5 33,27.5 22,34 11,27.5 11,16.5" fill="#b8922a" opacity="0.15"/>
+        <path d="M22 14 L24 20 L30 22 L24 24 L22 30 L20 24 L14 22 L20 20 Z" fill="#d4a840" opacity="0.85"/>
+      </svg>
+    </div>
+    <span class="icon-label">The<br>Hexecutioner<br>Stories</span>
+  </div>
+
+  <div class="icon" onclick="openWindow('other')">
+    <div class="icon-face">
+      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 6H30L34 12V38H10V6H14Z" fill="none" stroke="#b8922a" stroke-width="1.2"/>
+        <path d="M30 6L34 12H30V6Z" fill="#b8922a" opacity="0.4"/>
+        <line x1="14" y1="18" x2="28" y2="18" stroke="#d4a840" stroke-width="0.8"/>
+        <line x1="14" y1="23" x2="28" y2="23" stroke="#d4a840" stroke-width="0.8"/>
+        <line x1="14" y1="28" x2="24" y2="28" stroke="#d4a840" stroke-width="0.8"/>
+      </svg>
+    </div>
+    <span class="icon-label">Other<br>Stories</span>
+  </div>
+
+</div>
+
+<!-- ─── FOOTER ─────────────────────────────────────── -->
+<footer>All rights reserved &mdash; Laocoon</footer>
+
+<!-- ═══════════════════════════════════════════════════
+     WINDOW: TALES OF ANNUVIA
+═══════════════════════════════════════════════════ -->
+<div class="window-overlay" id="win-annuvia">
+  <div class="window">
+    <div class="window-titlebar">
+      <span class="window-title">Tales of Annuvia</span>
+      <div class="window-controls">
+        <button class="btn-close" onclick="closeWindow('annuvia')" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="window-body">
+      <div class="window-header">
+        <div class="window-heading">Tales of Annuvia</div>
+        <div class="window-subheading">A cycle of stories from a world at the edge of ruin</div>
+      </div>
+      <div class="story-list">
+        <div class="story-card" onclick="openReader('annuvia', 0)">
+          <div class="story-card-number">I</div>
+          <div class="story-card-title">[Story Title]</div>
+          <div class="story-card-desc">A brief line about what this story is — mood, stakes, something that pulls a reader in.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+        <div class="story-card" onclick="openReader('annuvia', 1)">
+          <div class="story-card-number">II</div>
+          <div class="story-card-title">[Story Title]</div>
+          <div class="story-card-desc">A brief line about what this story is — mood, stakes, something that pulls a reader in.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+        <div class="story-card" onclick="openReader('annuvia', 2)">
+          <div class="story-card-number">III</div>
+          <div class="story-card-title">[Story Title]</div>
+          <div class="story-card-desc">A brief line about what this story is — mood, stakes, something that pulls a reader in.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     WINDOW: WORLD ON SERIN
+═══════════════════════════════════════════════════ -->
+<div class="window-overlay" id="win-serin">
+  <div class="window">
+    <div class="window-titlebar">
+      <span class="window-title">World on Serin</span>
+      <div class="window-controls">
+        <button class="btn-close" onclick="closeWindow('serin')" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="window-body">
+      <div class="window-header">
+        <div class="window-heading">World on Serin</div>
+        <div class="window-subheading">The memoir of Zaraneg of Telana</div>
+      </div>
+      <div class="story-list">
+        <div class="story-card" onclick="openReader('serin', 0)">
+          <div class="story-card-number">I</div>
+          <div class="story-card-title">[Chapter / Section Title]</div>
+          <div class="story-card-desc">A brief line about this portion of the novel.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+        <div class="story-card" onclick="openReader('serin', 1)">
+          <div class="story-card-number">II</div>
+          <div class="story-card-title">[Chapter / Section Title]</div>
+          <div class="story-card-desc">A brief line about this portion of the novel.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     WINDOW: THE HEXECUTIONER STORIES
+═══════════════════════════════════════════════════ -->
+<div class="window-overlay" id="win-hexecutioner">
+  <div class="window">
+    <div class="window-titlebar">
+      <span class="window-title">The Hexecutioner Stories</span>
+      <div class="window-controls">
+        <button class="btn-close" onclick="closeWindow('hexecutioner')" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="window-body">
+      <div class="window-header">
+        <div class="window-heading">The Hexecutioner Stories</div>
+        <div class="window-subheading">Petoh-Talrayn, across ages</div>
+      </div>
+      <div class="story-list">
+        <div class="story-card" onclick="openReader('hexecutioner', 0)">
+          <div class="story-card-number">I</div>
+          <div class="story-card-title">Nabukkani and the Star Metal</div>
+          <div class="story-card-desc">Published in Aegeon. Bronze Age. The first encounter.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+        <div class="story-card" onclick="openReader('hexecutioner', 1)">
+          <div class="story-card-number">II</div>
+          <div class="story-card-title">[Montana, 1870]</div>
+          <div class="story-card-desc">The Western cycle. Nearly complete.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+        <div class="story-card" onclick="openReader('hexecutioner', 2)">
+          <div class="story-card-number">III</div>
+          <div class="story-card-title">[The Thirty Years War]</div>
+          <div class="story-card-desc">Richelieu. Gustavus Adolphus. The geometry of ruin. Forthcoming.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     WINDOW: OTHER STORIES
+═══════════════════════════════════════════════════ -->
+<div class="window-overlay" id="win-other">
+  <div class="window">
+    <div class="window-titlebar">
+      <span class="window-title">Other Stories</span>
+      <div class="window-controls">
+        <button class="btn-close" onclick="closeWindow('other')" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="window-body">
+      <div class="window-header">
+        <div class="window-heading">Other Stories</div>
+        <div class="window-subheading">Standalone work, outside the cycles</div>
+      </div>
+      <div class="story-list">
+        <div class="story-card" onclick="openReader('other', 0)">
+          <div class="story-card-number">I</div>
+          <div class="story-card-title">[Story Title]</div>
+          <div class="story-card-desc">A brief line about what this story is.</div>
+          <span class="story-card-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     READER WINDOW (universal)
+═══════════════════════════════════════════════════ -->
+<div class="reader-overlay" id="reader">
+  <div class="reader-window">
+    <div class="window-titlebar">
+      <span class="window-title" id="reader-series-bar"></span>
+      <div class="window-controls">
+        <button class="btn-close" onclick="closeReader()" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="reader-body">
+      <button class="reader-back" onclick="closeReader()">← Back</button>
+      <div class="reader-title" id="reader-title"></div>
+      <div class="reader-series" id="reader-series-sub"></div>
+      <hr class="reader-divider">
+      <div class="reader-text" id="reader-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const stories = {
+    annuvia: [
+      {
+        title: "[Story Title]",
+        series: "Tales of Annuvia · I",
+        content: `<p class="placeholder-text">Paste your story text here. This is placeholder content showing where the first Annuvia story will appear. The reader supports any length — the window scrolls. Body text renders in IM Fell English for that slightly antique quality appropriate to the material.</p>
+<p class="placeholder-text">A second paragraph would appear here. You control the exact text by editing this HTML file — I'll show you exactly where to put it.</p>`
+      },
+      {
+        title: "[Story Title]",
+        series: "Tales of Annuvia · II",
+        content: `<p class="placeholder-text">Second Annuvia story text goes here.</p>`
+      },
+      {
+        title: "[Story Title]",
+        series: "Tales of Annuvia · III",
+        content: `<p class="placeholder-text">Third Annuvia story text goes here.</p>`
+      }
+    ],
+    serin: [
+      {
+        title: "[Chapter Title]",
+        series: "World on Serin · I",
+        content: `<p class="placeholder-text">Opening section of World on Serin goes here. Zaraneg's voice — first-person memoir, accounting rather than confession.</p>`
+      },
+      {
+        title: "[Chapter Title]",
+        series: "World on Serin · II",
+        content: `<p class="placeholder-text">Second section text goes here.</p>`
+      }
+    ],
+    hexecutioner: [
+      {
+        title: "Nabukkani and the Star Metal",
+        series: "The Hexecutioner Stories · I",
+        content: `<p class="placeholder-text">Text of "Nabukkani and the Star Metal" (Aegeon). Bronze Age. The geometric entity's first recorded appearance.</p>
+<p class="placeholder-text">You can paste the full published story here, or a note directing readers to the publication.</p>`
+      },
+      {
+        title: "[Montana, 1870]",
+        series: "The Hexecutioner Stories · II",
+        content: `<p class="placeholder-text">The 1870 Montana Western. Nearly complete — paste the text when ready.</p>`
+      },
+      {
+        title: "[The Thirty Years War]",
+        series: "The Hexecutioner Stories · III",
+        content: `<p class="placeholder-text">Forthcoming. Richelieu and Gustavus Adolphus.</p>`
+      }
+    ],
+    other: [
+      {
+        title: "[Story Title]",
+        series: "Other Stories · I",
+        content: `<p class="placeholder-text">Standalone story text goes here.</p>`
+      }
+    ]
+  };
+
+  let currentSeries = null;
+
+  function openWindow(name) {
+    document.getElementById('win-' + name).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeWindow(name) {
+    document.getElementById('win-' + name).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function openReader(series, index) {
+    const s = stories[series][index];
+    currentSeries = series;
+    document.getElementById('reader-series-bar').textContent = s.series;
+    document.getElementById('reader-title').textContent = s.title;
+    document.getElementById('reader-series-sub').textContent = s.series;
+    document.getElementById('reader-content').innerHTML = s.content;
+    document.getElementById('reader').classList.add('open');
+  }
+
+  function closeReader() {
+    document.getElementById('reader').classList.remove('open');
+  }
+
+  document.querySelectorAll('.window-overlay').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target === el) {
+        el.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+
+  document.getElementById('reader').addEventListener('click', e => {
+    if (e.target === document.getElementById('reader')) closeReader();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.window-overlay.open, .reader-overlay.open').forEach(el => {
+        el.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    }
+  });
+</script>
+</body>
+</html>
